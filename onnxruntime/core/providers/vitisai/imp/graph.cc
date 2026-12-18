@@ -267,6 +267,13 @@ Model* model_clone(const Model& original_model, int64_t external_data_threshold)
     *(opset_import->mutable_domain()) = op.first;
     opset_import->set_version(op.second);
   }
+  // Copy model-level metadata_props onto the clone.
+  auto metadata_props = model_proto->mutable_metadata_props();
+  for (const auto& m : original_model.MetaData()) {
+    auto prop = metadata_props->Add();
+    *prop->mutable_key() = m.first;
+    *prop->mutable_value() = m.second;
+  }
   auto graph_input = graph_proto->mutable_input();
   for (const auto& input : original_graph.GetInputs()) {
     auto* input_proto = graph_input->Add();
